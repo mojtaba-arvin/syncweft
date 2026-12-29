@@ -1,4 +1,36 @@
-# GitHub Repository Bootstrap
+# SyncWeft
+
+**Status: candidate shared capability — product implementation and release readiness are deferred.**
+
+SyncWeft is the proposed canonical home for reusable integration connector primitives: typed adapters, authentication, pagination, rate limits, retries, sync cursors, checkpoints, deduplication, conflict resolution, webhooks, and replay.
+
+**Distribution principle: PACKAGE/EXTEND first.** Prefer versioned libraries, SDKs, adapters, and stable contracts consumed inside product-owned workflows. Do not create a standalone hosted integration platform unless independent deployment/versioning is justified by confirmed consumer needs.
+
+This repository is a prepared engineering foundation only. It does not currently implement production connectors, sync engines, webhook delivery, authentication providers, or external-system integrations. No confirmed consumer adoption, production credential model, connector conformance suite, or benchmark is connected.
+
+## Ownership and consumer boundaries
+
+- Consumers own their business mappings, domain semantics, permissions, and consequential decisions.
+- SyncWeft may provide reusable transport, authentication, synchronization, and connector lifecycle primitives.
+- Planning consumer mappings are not confirmed adopters.
+- No external system, connector, or consumer integration is assumed available until its maintainer, contract, version, permissions, and operational status are verified.
+
+## Readiness gates
+
+Implementation and release remain deferred until:
+- A canonical accountable maintainer and support commitment are named.
+- At least two actual consumers confirm the shared capability and requirements.
+- Versioned connector, authentication, pagination, cursor/checkpoint, retry/idempotency, webhook, and error contracts are defined.
+- Supported runtimes, dependency policy, compatibility, deprecation, and security update strategy are approved.
+- Consumer-facing conformance fixtures cover pagination drift, rate limits, partial failures, retries, duplicate events, replay, and conflict resolution.
+- Credential handling, least privilege, secret rotation, tenant isolation, data minimization, retention, audit, and connector-specific permissions are documented.
+- Evidence demonstrates that a package/SDK/adapter is the smallest suitable distribution form.
+
+**Naming status:** SyncWeft is a provisional planning identity, not trademark-cleared.
+
+Do not claim production integrations, sync reliability, connector coverage, or adopter success. No hosted integration service or consumer-specific business logic is implemented or verified.
+
+---
 
 [GitHub Repository Bootstrap — repository template for AI agent pending-work recovery](https://mojtaba-arvin.github.io/github-repository-bootstrap/)
 
