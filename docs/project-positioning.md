@@ -1,131 +1,131 @@
-# Project Positioning and Repository Metadata
+# SyncWeft — Project Positioning and Repository Metadata
 
-This document records the evidence-based product description and public discovery metadata for GitHub Repository Bootstrap. It is intended to keep the README, GitHub repository About section, talks, and release descriptions consistent.
+This document records the evidence-based product position and public discovery metadata for SyncWeft. Keep it aligned with the [README](../README.md) and [product-readiness decision](PRODUCT-READINESS.md).
 
 ## One-sentence description
 
-GitHub Repository Bootstrap is a GitHub-native foundation for creating and adopting repositories, safely evolving shared engineering standards, and coordinating recoverable agent work through repository-owned state and a single canonical workflow writer.
+SyncWeft is a proposed shared capability for reusable integration connector primitives, including typed adapters, authentication, pagination, rate limits, retries, sync cursors/checkpoints, deduplication, conflict resolution, webhooks, and replay.
 
-## The problem
+**Maturity:** candidate shared capability; implementation and release are deferred. The repository is an engineering foundation, not a functioning connector platform.
 
-A repository template is effective at project creation, but it does not by itself solve the ongoing maintenance of shared engineering practices.
+## The problem space
 
-Teams and individual maintainers commonly face three related problems:
+Products often need to connect external systems with different authentication models, pagination behavior, rate limits, event semantics, and failure modes. Reimplementing these concerns in each product can create inconsistent retry behavior, fragile synchronization, and duplicated maintenance.
 
-1. Repeating the same baseline setup across repositories creates maintenance drift.
-2. Blindly synchronizing template files can overwrite destination-specific work or governance.
-3. Moving all lifecycle decisions into a central service can create operational coupling and a new control-plane dependency.
-4. Agent work is fragile across crashes, lost context, and concurrent runs; external managers and state stores solve this by taking repository ownership away from the destination.
+A shared capability may provide reusable technical primitives while leaving each consumer in control of business mappings, domain semantics, permissions, and consequential decisions. The value of that boundary must be demonstrated by actual consumers rather than assumed from a list of potential integrations.
 
-Bootstrap addresses shared-baseline maintenance and agent-work recovery while preserving destination ownership and autonomy.
+## Proposed capability
 
-## What the project provides
+Subject to consumer evidence and explicit contracts, SyncWeft may provide:
 
-### Initialize new repositories
+- Typed connector and adapter interfaces with capability/version negotiation.
+- Authentication and authorization helpers that preserve consumer-owned identity and permissions.
+- Pagination, rate-limit, retry, and error-handling primitives.
+- Sync cursors, checkpoints, idempotency, and duplicate-event handling.
+- Webhook validation, delivery, replay, and conflict-resolution primitives.
 
-A new repository can be created from the GitHub template and then initialized through a destination-owned workflow. Initialization is proposed as a pull request and requires destination-side review. GitHub template creation does not copy repository settings, secrets, permissions, or Actions configuration; those remain explicit destination setup and verification tasks.
+These are proposed components, not shipped features. No external connector, sync reliability, throughput, or coverage claim is currently supported by production evidence.
 
-### Adopt existing repositories
+## Distribution and ownership
 
-An existing project does not need to be recreated. Adoption observes a bounded set of relevant paths at an exact destination commit, produces a read-only plan, classifies ownership, and proposes compatible Bootstrap capabilities and a destination manifest through a reviewable pull request. Project-specific files are preserved; ambiguous collisions fail closed.
+### PACKAGE/EXTEND first
 
-### Update shared capabilities
+The default distribution should be versioned packages, SDKs, adapters, and stable contracts embedded in consumer-owned workflows. Do not create a standalone hosted integration platform unless confirmed consumer requirements justify separate deployment and versioning.
 
-Adopters can select an immutable Bootstrap source commit. The updater compares only explicitly `bootstrap-managed` paths, uses recorded content digests to detect local drift, and creates a destination pull request for eligible changes. It does not silently synchronize every repository, delete removed files, overwrite local edits, write directly to the default branch, or merge/enable Auto-merge as part of Apply. After exact PR read-back, the invoking agent may enable Auto-merge separately when all destination-required gates remain enforced.
+### Consumer-owned business semantics
 
-## Core engineering ideas
+Consumers retain their own domain mappings, authorization decisions, tenant policies, data retention, and business outcomes. SyncWeft's possible role is limited to reusable connector and synchronization primitives.
 
-- **Ownership-aware updates:** `bootstrap-managed`, `repository-owned`, `owner-managed`, and `externally-managed` paths have distinct authority boundaries.
-- **Immutable provenance:** source revisions and destination base commits are pinned so a plan has a reproducible input state.
-- **Digest-based drift detection:** existing content is compared with recorded and expected digests; unexpected local changes become conflicts.
-- **Preview/apply separation:** planning is read-only; apply is bound to the exact destination base, plan digest, and idempotency key.
-- **Concurrency and retry safety:** stale destination state is rejected; retries reuse only matching work rather than overwriting divergent branches.
-- **Pull-request governance:** destination CI and maintainers retain final acceptance and merge authority.
-- **Read-back verification:** the resulting PR head, changed paths, file modes, and content digests are checked before completion is claimed.
-- **Decoupled components:** Bootstrap owns its public baseline and update contract; Gateway can provide authorized orchestration; the destination owns its application, settings, credentials, and final decisions.
-- **Repository-native recovery:** one dedicated open Issue stores the compact Pending Work index; one destination-owned event workflow is its canonical writer; agents read and resume rather than publish state.
-- **Serialized writer and atomic claims:** GitHub Actions concurrency control serializes snapshot publication; deterministic Issue refs use GitHub's atomic create-ref operation to converge concurrent claims.
-- **Rebuild, do not replay:** each refresh reconstructs the snapshot from current GitHub Issues, PRs, and branches. Partial coverage is explicit and never interpreted as proof of absence.
-- **Fail-closed relationships:** ambiguous or unknown links between Issues, branches, and PRs require inspection; stale/orphaned work is not automatically deleted or overwritten.
+No external system, connector, consumer integration, or shared dependency is assumed available until its maintainer, contract, version, permissions, and operational status are verified. Planning references are not confirmed adopters.
 
 ## Intended audience
 
-- Senior and Staff engineers maintaining multiple repositories.
-- Tech leads responsible for consistent engineering practices across projects.
-- Platform and developer-experience engineers building lightweight, GitHub-native paved roads.
-- Teams introducing repository-aware AI coding agents and reusable Agent Skills under explicit governance.
+Candidate users may include engineering teams building products that need multiple external-system integrations and want shared connector contracts without transferring domain policy to a central service. These are exploratory users, not confirmed customers or adopters.
 
-The project is especially relevant when maintainers want reusable standards but cannot accept destructive template synchronization or mandatory centralized runtime infrastructure.
+The first consumer, supported systems, runtime targets, and exact integration boundary remain undecided.
 
-## Relationship to current engineering trends
+## Security and reliability principles
 
-Bootstrap has meaningful overlap with several established areas, but should not be described as a complete product in each category:
+Any future implementation must address:
 
-| Area | Relationship | Accurate claim |
-|---|---|---|
-| Platform Engineering | Provides reusable repository capabilities and a lightweight paved-road foundation. | A GitHub-native building block for platform engineering, not a complete Internal Developer Platform. |
-| Golden Paths | Packages repeatable repository conventions, workflows, and engineering guidance. | Supports reusable, adaptable engineering paths without forcing every repository to be identical. |
-| Developer Experience | Reduces repeated setup and makes shared practices discoverable and maintainable. | Improves repository onboarding and baseline maintenance. |
-| GitOps / change governance | Uses versioned inputs, declarative ownership metadata, reviewable pull requests, and verification. | Applies Git-based change-control ideas to shared repository files; it is not a general infrastructure reconciler. |
-| Agentic / AI-assisted engineering | Publishes discoverable Agent Skills and repository guidance with explicit triggers and authority boundaries, plus a repository-local recovery index for in-progress work. | Makes repository workflows more agent-operable and recoverable; it is not an autonomous agent runtime or general-purpose multi-agent scheduler. |
+- Least-privilege scopes and explicit authorization for each connector.
+- Secret handling, rotation, tenant isolation, and secure configuration.
+- Data minimization, retention, audit, and source-system permissions.
+- Rate-limit awareness, bounded retries, idempotency, and replay safety.
+- Cursor/checkpoint correctness across pagination drift and partial failures.
+- Duplicate events, out-of-order delivery, conflict handling, and safe recovery.
+- Versioned contracts, compatibility, deprecation, and security updates.
 
-Use these connections to explain the engineering context, not as unsupported claims of category leadership or market adoption.
+A successful retry or webhook acknowledgement must not be confused with a completed business action in a consumer system.
 
-## What Bootstrap is not
+## What SyncWeft is not
 
-- Not a repository fleet manager, inventory dashboard, or continuous drift-monitoring service.
-- Not an external control plane, hosted state server, external queue, or central database for Pending Work. The writer queue is GitHub Actions concurrency; the state record is a GitHub Issue in the destination repository.
-- Not a transactional event ledger or strongly consistent task database; the recovery index is eventually consistent and explicitly records incomplete coverage.
-- Not a general-purpose repository lifecycle manager.
-- Not a mechanism for forcing every adopter to the same version or automatically rolling out changes.
-- Not a replacement for destination CI, branch protection, code review, or maintainer judgment.
-- Not a complete Internal Developer Platform or autonomous AI-agent runtime.
+- Not a currently operating connector or synchronization service.
+- Not a catalogue of verified production integrations.
+- Not a consumer's business mapping, authorization policy, or decision engine.
+- Not a guarantee of exactly-once delivery or zero data loss.
+- Not a central hosted integration platform by default.
+- Not a confirmed adopter or production dependency for any mapped repository.
+
+## Readiness gates
+
+Implementation remains **DEFER** until:
+
+1. A canonical maintainer and explicit support commitment are named.
+2. At least two confirmed consumers provide maintainer-backed requirements.
+3. Versioned contracts for connectors, authentication, pagination, cursors/checkpoints, retries/idempotency, webhooks, replay, and errors are defined.
+4. Supported runtimes, dependency policy, compatibility, deprecation, and security-update strategy are approved.
+5. Consumer-facing conformance fixtures cover pagination drift, rate limits, partial failures, retries, duplicate events, replay, and conflict resolution.
+6. Credential handling, least privilege, rotation, tenant isolation, data minimization, retention, audit, and connector-specific permissions are documented.
+7. Package/SDK/adapter distribution is shown to be the smallest suitable form; a standalone service requires independent deployment/versioning evidence.
+
+## Deferred decisions
+
+Do not infer the following from the repository name or engineering scaffold:
+
+- Canonical maintainer, first consumer, and supported external systems.
+- Supported languages/runtimes and dependency policy.
+- Connector capability/version negotiation and compatibility rules.
+- Authentication methods, permission scopes, secret ownership, and tenant boundaries.
+- Cursor/checkpoint semantics, retry limits, idempotency scope, replay, and conflict resolution.
+- Distribution model, support commitments, and final brand.
 
 ## Recommended GitHub About metadata
 
 ### Description
 
-Use this concise description in the repository About field:
+Proposed description:
 
-> GitHub-native repository standards and agent work recovery: one repo-local state Issue, one canonical workflow writer, no external state plane.
+> Package-first integration connector primitives for typed adapters, authentication, pagination, retries, sync checkpoints, and webhooks.
+
+This describes the proposed capability only; it must not imply that connectors or synchronization are implemented.
 
 ### Website
 
-Do not set a separate Website URL until the project has a dedicated documentation site or maintained demo. The README and architecture documents already provide the canonical project entry points; linking the repository back to itself adds little value.
+Do not set a separate website until a dedicated, maintained SyncWeft documentation site or demo exists.
 
 ### Topics
 
-Recommended initial topics, ordered by relevance:
+Suggested focused topics:
 
-- `github-template`
-- `repository-template`
-- `platform-engineering`
-- `developer-experience`
-- `repository-governance`
-- `engineering-standards`
-- `github-actions`
-- `automation`
-- `agent-skills`
-- `ai-agents`
-- `agent-coordination`
-- `agent-recovery`
+- `integration-connectors`
+- `api-integration`
+- `data-synchronization`
+- `webhooks`
+- `idempotency`
+- `developer-tools`
+- `sdk`
 
-Keep the topic set focused. Revisit it when the public feature set changes; do not add unrelated popular topics merely to chase search traffic.
+Revisit topics when verified public capabilities change. Avoid tags implying production connector coverage or guaranteed delivery.
 
 ## Public messaging
 
-### Short
+**Short:** Proposed package-first building blocks for safer system integrations.
 
-Repository-native engineering standards and recoverable agent work—without an external control plane.
+**Medium:** SyncWeft explores reusable typed connectors, authentication, pagination, retry/idempotency, synchronization checkpoints, and webhook primitives that consumers can extend inside their own workflows.
 
-### Medium
-
-Create and adopt repositories, evolve shared engineering standards safely, and recover agent work from repository-owned state with one canonical writer, serialized refreshes, atomic claims, and fail-closed relationship checks.
-
-### Technical differentiator
-
-Unlike a file-copy template or external agent manager, Bootstrap preserves destination ownership. Its Pending Work index lives in one GitHub Issue, is rebuilt by one destination-owned workflow, and is read—not written—by agents. Serialized refreshes and atomic Git ref claims coordinate concurrent work; ambiguous or incomplete evidence fails closed. The snapshot is eventually consistent, not a transactional event log. The complete writer, refresh, claim, and recovery contract is documented in [Pending Work Recovery and Auto-merge Lifecycle](architecture/pending-work-recovery.md). Separately, versioned template updates use explicit ownership, immutable provenance, drift detection, preview/apply binding, and reviewed pull requests.
+**Technical differentiator to validate:** Shared connector lifecycle primitives may reduce duplicated integration engineering while preserving consumer-owned permissions and business semantics. This remains a hypothesis until confirmed consumers, stable contracts, and conformance evidence exist.
 
 ## Evidence required for stronger claims
 
-Before claiming broad adoption, measurable productivity gains, production-grade compatibility across all agent hosts, or complete end-to-end Gateway operation, publish corresponding evidence. Tests establish deterministic behavior for covered cases; live adopter evidence requires authorized destination runs, reviewed pull requests, exact-head verification, and destination read-back.
+Do not claim production integrations, sync reliability, connector coverage, zero-loss delivery, consumer adoption, or hosted-service readiness without corresponding evidence. Consumer confirmation, permissioned conformance fixtures, reproducible failure/replay tests, and documented security boundaries are prerequisites.
